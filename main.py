@@ -87,6 +87,18 @@ def main_menu():
 
 
 def song1_game():
+    # урон по врагам 
+    def damageToEnemies (self, damagePlayer, damageEnemy, touchGroup):
+        if pygame.sprite.spritecollide(player, touchGroup, False):
+            if player.alive:
+                player.health -= damagePlayer
+                self.kill()
+        for enemy in enemy_group:
+            if pygame.sprite.spritecollide(enemy, touchGroup, False):
+                if enemy.alive:
+                    enemy.health -= damageEnemy
+                    self.kill()
+
     # игровые переменные
     GRAVITY = 0.75
     SCROLL_THRESH = 600
@@ -183,7 +195,6 @@ def song1_game():
         decoration_group.empty()
         water_group.empty()
         exit_group.empty()
-        economy_group.empty()
 
         # пустой список тайлов
         data = []
@@ -408,6 +419,20 @@ def song1_game():
             self.rect.x += screen_scroll
 
         def ai_boom(self):
+
+            def explosion(self):
+                self.kill()
+                boom = Boom(self.rect.x, self.rect.y, 3)
+                boom_group.add(boom)
+                # урон наноситься всем кто находиться по близости
+                if abs(self.rect.centerx - player.rect.centerx) < TILE_SIZE * 2 and \
+                        abs(self.rect.centery - player.rect.centery) < TILE_SIZE * 2:
+                    player.health -= 75
+                for enemy in enemy_group:
+                    if abs(self.rect.centerx - enemy.rect.centerx) < TILE_SIZE * 2 and \
+                        abs(self.rect.centery - enemy.rect.centery) < TILE_SIZE * 2:
+                        enemy.health -= 100
+
             if self.alive and player.alive:
                 if self.idling1 == False and random.randint(1, 200) == 1 and self.idle_boom == True:
                     self.update_action(0)  # 0: idle
@@ -423,25 +448,7 @@ def song1_game():
                     self.idle_boom = False
 
                 if self.vision_1.colliderect(player.rect):
-                    self.kill()
-                    boom = Boom(self.rect.x, self.rect.y, 3)
-                    boom_group.add(boom)
-                    # урон наноситься всем кто находиться по близости
-                    if abs(self.rect.centerx - player.rect.centerx) < TILE_SIZE * 2 and \
-                            abs(self.rect.centery - player.rect.centery) < TILE_SIZE * 2:
-                        player.health -= 75
-                    for shootes in enemy_group:
-                        if abs(self.rect.centerx - shootes.rect.centerx) < TILE_SIZE * 2 and \
-                                abs(self.rect.centery - shootes.rect.centery) < TILE_SIZE * 2:
-                            shootes.health -= 100
-                    for bombardier in enemy_group:
-                        if abs(self.rect.centerx - bombardier.rect.centerx) < TILE_SIZE * 2 and \
-                                abs(self.rect.centery - bombardier.rect.centery) < TILE_SIZE * 2:
-                            bombardier.health -= 100
-                    for bear in enemy_group:
-                        if abs(self.rect.centerx - bear.rect.centerx) < TILE_SIZE * 2 and \
-                                abs(self.rect.centery - bear.rect.centery) < TILE_SIZE * 2:
-                            bear.health -= 100
+                    explosion(self)
 
                 else:
                     if self.idling1 == False:
@@ -469,25 +476,7 @@ def song1_game():
                             self.idling1 = False
 
             else:
-                self.kill()
-                boom = Boom(self.rect.x, self.rect.y, 3)
-                boom_group.add(boom)
-                # урон наноситься всем кто находиться по близости
-                if abs(self.rect.centerx - player.rect.centerx) < TILE_SIZE * 2 and \
-                        abs(self.rect.centery - player.rect.centery) < TILE_SIZE * 2:
-                    player.health -= 75
-                for shootes in enemy_group:
-                    if abs(self.rect.centerx - shootes.rect.centerx) < TILE_SIZE * 2 and \
-                            abs(self.rect.centery - shootes.rect.centery) < TILE_SIZE * 2:
-                        shootes.health -= 100
-                for bombardier in enemy_group:
-                    if abs(self.rect.centerx - bombardier.rect.centerx) < TILE_SIZE * 2 and \
-                            abs(self.rect.centery - bombardier.rect.centery) < TILE_SIZE * 2:
-                        bombardier.health -= 100
-                for bear in enemy_group:
-                    if abs(self.rect.centerx - bear.rect.centerx) < TILE_SIZE * 2 and \
-                            abs(self.rect.centery - bear.rect.centery) < TILE_SIZE * 2:
-                        bear.health -= 100
+                explosion(self)
             # прокрутка
             self.rect.x += screen_scroll
 
@@ -555,23 +544,23 @@ def song1_game():
                 else:
                     # обновить обзор ИИ при движении игрока
                     self.vision3.center = (self.rect.centerx + 100 * self.direction, self.rect.centery + 150)
-                    pygame.draw.rect(screen, (255, 0, 255), self.vision3)
+                    # pygame.draw.rect(screen, (255, 0, 255), self.vision3)
 
             def eyes():
                 self.vision_Boss0.center = (self.rect.centerx + 1000 * self.direction, self.rect.centery)
-                pygame.draw.rect(screen, (255, 0, 255), self.vision_Boss0)
+                # pygame.draw.rect(screen, (255, 0, 255), self.vision_Boss0)
 
                 self.vision_Boss1.center = (self.rect.centerx - 1000 * self.direction, self.rect.centery)
-                pygame.draw.rect(screen, (255, 0, 255), self.vision_Boss1)
+                # pygame.draw.rect(screen, (255, 0, 255), self.vision_Boss1)
 
                 self.vision_Boss2.center = (self.rect.centerx + 1 * self.direction, self.rect.centery)
-                pygame.draw.rect(screen, (255, 0, 255), self.vision_Boss2)
+                # pygame.draw.rect(screen, (255, 0, 255), self.vision_Boss2)
 
                 self.vision_Boss3.center = (self.rect.centerx + 45 * self.direction, self.rect.centery)
-                pygame.draw.rect(screen, (255, 0, 255), self.vision_Boss3)
+                # pygame.draw.rect(screen, (255, 0, 255), self.vision_Boss3)
 
                 self.vision_Boss4.center = (self.rect.centerx - 45 * self.direction, self.rect.centery)
-                pygame.draw.rect(screen, (255, 0, 255), self.vision_Boss4)
+                # pygame.draw.rect(screen, (255, 0, 255), self.vision_Boss4)
 
             def up():
                 dx = 0
@@ -642,7 +631,7 @@ def song1_game():
 
                 self.rect.x += dx
 
-            def fell():
+            def fell(operation):
                 self.vel_y += GRAVITY
                 dx = self.direction * (self.speed + 5)
                 dy = self.vel_y
@@ -666,47 +655,18 @@ def song1_game():
                                 dy = tile[1].top - self.rect.bottom
 
                 # обновить положение гранаты
-                self.rect.x += dx
+                if operation == 'плюс':
+                    self.rect.x += dx
+                else:
+                    self.rect.x -= dx
                 self.rect.y += dy
 
-            def fell1():
-                self.vel_y += GRAVITY
-                dx = self.direction * (self.speed + 5)
-                dy = self.vel_y
-
-                # проверить столкновение с уровнем
-                for tile in world.obstacle_list:
-                    # не исчезла ли граната с экранна?
-                    if tile[1].colliderect(self.rect.x + dy, self.rect.y, self.width, self.height):
-                        self.direction *= -1
-                        dx = self.direction * self.speed
-                        # проверка на столкновение по оси y
-                        if tile[1].colliderect(self.rect.x, self.rect.y + dy, self.width, self.height):
-                            self.speed = 0
-                            # проверить нахожусь ли я ниже земли, тоесть прыгаю
-                            if self.vel_y < 0:
-                                self.vel_y = 0
-                                dy = tile[1].bottom - self.rect.top
-                            # проверить не нахожусь ли я над зеьлёй, тоесть не падаю
-                            elif self.vel_y >= 0:
-                                self.vel_y = 0
-                                dy = tile[1].top - self.rect.bottom
-
-                # обновить положение гранаты
-                self.rect.x -= dx
-                self.rect.y += dy
-
-            def shoot_boss():
-                self.direction = 1
+            def shoot_boss(number):
+                self.direction = number
                 if self.vision_Boss0.colliderect(player.rect):
                     self.shoot()
 
-            def shoot_boss1():
-                self.direction = -1
-                if self.vision_Boss0.colliderect(player.rect):
-                    self.shoot()
-
-            if self.alive and player.alive and self.stage2 == False:
+            if self.alive and player.alive :
                 self.update_action(0)  # 0: idle
 
                 vision3_I_Lox()
@@ -716,10 +676,10 @@ def song1_game():
                         self.timer -= 0.5
                     # сами линия
                     self.up_line.center = (2000, 250)
-                    # pygame.draw.rect(screen, (255, 0, 255), self.up_line)
+                    pygame.draw.rect(screen, (255, 0, 255), self.up_line)
                     if economy.rect.colliderect(player.rect):
                         player.health -= 1000000
-                    # pygame.draw.rect(screen, (255, 0, 255), economy)
+                    pygame.draw.rect(screen, (255, 0, 255), economy)
                     eyes()
 
                     if self.timer > 900:
@@ -729,10 +689,10 @@ def song1_game():
 
                     if self.timer > 800 and self.timer < 900:
                         self.see = False
-                        fell()
+                        fell('плюс')
 
                     if self.timer > 600 and self.timer < 800:
-                        shoot_boss()
+                        shoot_boss(1)
 
                     if self.timer > 350 and self.timer < 600:
                         self.direction = -1
@@ -741,60 +701,21 @@ def song1_game():
 
                     if self.timer > 250 and self.timer < 350:
                         self.see = False
-                        fell1()
+                        fell('минус')
 
                     if self.timer > 5 and self.timer < 250:
-                        shoot_boss1()
+                        shoot_boss(-1)
 
                     if self.timer > 0 and self.timer < 5:
                         self.direction = -1
                         self.timer = 1050
 
-                    if economy.health <= 151:
+                    if economy.health <= 151 and self.stage2 == False:
                         self.direction = 1
                         self.see = False
                         economy.health = +1000
                         self.stage2 = True
                         self.timer = 1050
-
-            if self.alive and player.alive and self.stage2 == True:
-                if self.timer > 0:
-                    self.timer -= 0.5
-                # линия
-                self.up_line.center = (2000, 250)
-                # pygame.draw.rect(screen, (255, 0, 255), self.up_line)
-                if economy.rect.colliderect(player.rect):
-                    player.health -= 1000000
-                # pygame.draw.rect(screen, (255, 0, 255), economy)
-                eyes()
-
-                if self.timer > 900:
-                    self.direction = -1
-                    up()
-                    hunter()
-
-                if self.timer > 800 and self.timer < 900:
-                    self.see = False
-                    fell()
-
-                if self.timer > 600 and self.timer < 800:
-                    shoot_boss()
-
-                if self.timer > 350 and self.timer < 600:
-                    self.direction = -1
-                    up()
-                    hunter()
-
-                if self.timer > 250 and self.timer < 350:
-                    self.see = False
-                    fell1()
-
-                if self.timer > 5 and self.timer < 250:
-                    shoot_boss1()
-
-                if self.timer > 0 and self.timer < 5:
-                    self.direction = -1
-                    self.timer = 1050
 
             if self.alive == False:
                 exit_boss = Exit(cross_boss, economy.rect.centerx - 20, economy.rect.centery - 5)
@@ -863,8 +784,8 @@ def song1_game():
                         elif tile >= 11 and tile <= 14:
                             decoration = Decoration(img, x * TILE_SIZE, y * TILE_SIZE)
                             decoration_group.add(decoration)
-                        elif tile == 15:  # создать игрока
-                            player = Peoples('Peoples/Dante', x * TILE_SIZE, y * TILE_SIZE, 3, 5, 20, 100, 5)
+                        elif tile == 15:  # создать игрока                                    5
+                            player = Peoples('Peoples/Dante', x * TILE_SIZE, y * TILE_SIZE, 3, 10, 20, 100, 5)
                             health_bar = HealthBar(10, 10, player.health, player.health, 254, 24)
                         elif tile == 16:  # создать врага
                             shooter = Peoples('Peoples/Demon shooter', x * TILE_SIZE, y * TILE_SIZE, 2.5, 3, 20, 50, 0)
@@ -890,7 +811,7 @@ def song1_game():
                         elif tile == 23:  # босс
                             economy = Peoples('Peoples/Economy', x * TILE_SIZE, y * TILE_SIZE + 19, 3, 1, 100000,
                                               1000, 0)
-                            economy_group.add(economy)
+                            enemy_group.add(economy)
 
             return player, health_bar
 
@@ -1006,25 +927,7 @@ def song1_game():
                     self.image = self.images[self.frame_index]
 
             # проверить столкновение с персонажеми
-            if pygame.sprite.spritecollide(player, hit_group, False):
-                if player.alive:
-                    player.health -= 1
-                    self.kill()
-            for shootes in enemy_group:
-                if pygame.sprite.spritecollide(shootes, hit_group, False):
-                    if shootes.alive:
-                        shootes.health -= 100
-                        self.kill()
-            for bombardier in enemy_group:
-                if pygame.sprite.spritecollide(bombardier, hit_group, False):
-                    if bombardier.alive:
-                        bombardier.health -= 100
-                        self.kill()
-            for bear in enemy_group:
-                if pygame.sprite.spritecollide(bear, hit_group, False):
-                    if bear.alive:
-                        bear.health -= 100
-                        self.kill()
+            damageToEnemies(self, 1, 100, hit_group)
 
     class Bullet(pygame.sprite.Sprite):
         def __init__(self, x, y, direction, boss='noboss'):
@@ -1054,30 +957,7 @@ def song1_game():
                     self.kill()
 
             # проверить столкновение с персонажеми
-            if pygame.sprite.spritecollide(player, bullet_group, False):
-                if player.alive:
-                    player.health -= 5
-                    self.kill()
-            for shootes in enemy_group:
-                if pygame.sprite.spritecollide(shootes, bullet_group, False):
-                    if shootes.alive:
-                        shootes.health -= 15
-                        self.kill()
-            for bombardier in enemy_group:
-                if pygame.sprite.spritecollide(bombardier, bullet_group, False):
-                    if bombardier.alive:
-                        bombardier.health -= 15
-                        self.kill()
-            for bear in enemy_group:
-                if pygame.sprite.spritecollide(bear, bullet_group, False):
-                    if bear.alive:
-                        bear.health -= 15
-                        self.kill()
-            for economy in economy_group:
-                if pygame.sprite.spritecollide(economy, bullet_group, False):
-                    if economy.alive:
-                        economy.health -= 15
-                        self.kill()
+            damageToEnemies(self, 5, 15, bullet_group)
 
     class Grenade(pygame.sprite.Sprite):
         def __init__(self, x, y, direction):
@@ -1130,22 +1010,13 @@ def song1_game():
                 if abs(self.rect.centerx - player.rect.centerx) < TILE_SIZE * 2 and \
                         abs(self.rect.centery - player.rect.centery) < TILE_SIZE * 2:
                     player.health -= 50
-                for shootes in enemy_group:
-                    if abs(self.rect.centerx - shootes.rect.centerx) < TILE_SIZE * 2 and \
-                            abs(self.rect.centery - shootes.rect.centery) < TILE_SIZE * 2:
-                        shootes.health -= 75
-                for bombardier in enemy_group:
-                    if abs(self.rect.centerx - bombardier.rect.centerx) < TILE_SIZE * 2 and \
-                            abs(self.rect.centery - bombardier.rect.centery) < TILE_SIZE * 2:
-                        bombardier.health -= 75
-                for bear in enemy_group:
-                    if abs(self.rect.centerx - bear.rect.centerx) < TILE_SIZE * 2 and \
-                            abs(self.rect.centery - bear.rect.centery) < TILE_SIZE * 2:
-                        bear.health -= 75
-                for economy in economy_group:
-                    if abs(self.rect.centerx - economy.rect.centerx) < TILE_SIZE * 2 and \
-                            abs(self.rect.centery - economy.rect.centery) < TILE_SIZE * 2:
-                        economy.health -= 100  # 100
+                for enemy in enemy_group:
+                    if abs(self.rect.centerx - enemy.rect.centerx) < TILE_SIZE * 2 and \
+                        abs(self.rect.centery - enemy.rect.centery) < TILE_SIZE * 2:
+                        if enemy.char_type != 'Peoples/Economy':
+                            enemy.health -= 75
+                        else:
+                            enemy.health -= 100
 
     class Explosion(pygame.sprite.Sprite):
         def __init__(self, x, y, scale):
@@ -1248,7 +1119,6 @@ def song1_game():
     item_box_group = pygame.sprite.Group()
     decoration_group = pygame.sprite.Group()
     water_group = pygame.sprite.Group()
-    economy_group = pygame.sprite.Group()
     exit_group = pygame.sprite.Group()
 
     # редактор карт
@@ -1305,28 +1175,25 @@ def song1_game():
             player.update()
             player.draw()
 
-            for enemy in enemy_group:
-                if enemy.char_type == 'Peoples/Demon shooter':
-                    enemy.ai_shoot()
-                elif enemy.char_type == 'Peoples/Demon boom':
-                    enemy.ai_boom()
-                elif enemy.char_type == 'Peoples/Demon animal':
-                    enemy.ai_animal()
+            for economy in enemy_group:
+                if economy.char_type == 'Peoples/Demon shooter':
+                    economy.ai_shoot()
+                elif economy.char_type == 'Peoples/Demon boom':
+                    economy.ai_boom()
+                elif economy.char_type == 'Peoples/Demon animal':
+                    economy.ai_animal()
+                elif economy.char_type == 'Peoples/Economy':
+                    economy.economy_of_sin()
+                    health_bar_economy = HealthBar(WIDTH / 2 - (550 / 2), 1030, economy.health,
+                                                1000,
+                                                554, 24)
 
-                enemy.update()
-                enemy.draw()
+                    health_bar_economy.draw(economy.health)
+                    
 
-            for economy in economy_group:
-                economy.economy_of_sin()
                 economy.update()
                 economy.draw()
-                health_bar_economy = HealthBar(WIDTH / 2 - (550 / 2), 1030, economy.health,
-                                               1000,
-                                               554, 24)
-
-            if level == 9:
-                health_bar_economy.draw(economy.health)
-
+ 
             # раздел для обновления и рисования
             bullet_group.update()
             grenade_group.update()
@@ -1337,7 +1204,6 @@ def song1_game():
             decoration_group.update()
             water_group.update()
             exit_group.update()
-            economy_group.update()
             bullet_group.draw(screen)
             grenade_group.draw(screen)
             explosion_group.draw(screen)
@@ -1347,7 +1213,6 @@ def song1_game():
             decoration_group.draw(screen)
             water_group.draw(screen)
             exit_group.draw(screen)
-            economy_group.draw(screen)
 
             # показать вступление
             if start_intro == True:
@@ -1430,8 +1295,6 @@ def song1_game():
                         moving_right = True
                     if event.key == pygame.K_SPACE:
                         shoot = True
-                    # if event.key == pygame.KMOD_SHIFT:
-                    #    sword = True
                     if event.key == pygame.K_q:
                         grenade = True
                     if event.key == pygame.K_w and player.alive:
@@ -1445,8 +1308,6 @@ def song1_game():
                         moving_right = False
                     if event.key == pygame.K_SPACE:
                         shoot = False
-                    # if event.key == pygame.KMOD_SHIFT:
-                    #    sword = False
                     if event.key == pygame.K_q:
                         grenade = False
                         grenade_thrown = False
@@ -1456,9 +1317,6 @@ def song1_game():
 
 
 def song2_game():
-    
-    # background_for_text = pygame.image.load('images/song2_game/background for text.png').convert_alpha()
-    
     PLAYER_LAYER = 4
     NPS_LAYER = 3
     BLOCK_LAYER = 2
