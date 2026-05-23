@@ -16,7 +16,7 @@ info = pygame.display.Info()
 WIDTH, HEIGHT = info.current_w, info.current_h
 screen = pygame.display.set_mode((WIDTH, HEIGHT), pygame.HWSURFACE | pygame.DOUBLEBUF | pygame.SCALED)
 
-pygame.display.set_caption("Божественный рофл")
+pygame.display.set_caption("Божественный рофл (обнова)")
 pygame.display.set_icon(pygame.image.load('images/icon.webp'))
 
 clock = pygame.time.Clock()
@@ -226,6 +226,8 @@ def song1_game():
             self.action = 0
             self.update_time = pygame.time.get_ticks()
             self.moving = False
+            # враг видит пропасть
+            self.abyss = pygame.Rect(0, 0, 10, 10)
             # специальные переменные для ai_shoot
             self.move_counter = 0
             self.vision = pygame.Rect(0, 0, 150, 20)
@@ -233,18 +235,11 @@ def song1_game():
             self.idling_counter = 0
             # специальные переменные для ai_boom
             self.move_counter1 = 0
-            self.vision1 = pygame.Rect(0, 0, 150, 20)
+            self.vision1 = pygame.Rect(0, 0, 250, 20)
             self.vision_1 = pygame.Rect(0, 0, 50, 20)
             self.idling1 = False
             self.idle_boom = True
             self.idling_counter1 = 0
-            # специальные переменные для ai_boom
-            self.move_counter2 = 0
-            self.vision2 = pygame.Rect(0, 0, 150, 20)
-            self.vision_2 = pygame.Rect(0, 0, 60, 20)
-            self.idling2 = False
-            self.idle_animal = True
-            self.idling_counter2 = 0
             # специальные переменные для economy_of_sin
             self.vision3 = pygame.Rect(0, 0, 900, 20)
             self.vision_Boss0 = pygame.Rect(0, 0, 2000, 10)
@@ -381,6 +376,12 @@ def song1_game():
                 self.ammo -= 1
                 shot_fx.play()
 
+        def enemySeesAdyss(self):
+            self.abyss.center = (self.rect.centerx + 32 * self.direction, self.rect.centery + 50)
+
+            all_rects = [tile[1] for tile in world.obstacle_list]
+            if self.abyss.collidelist(all_rects) == -1:
+                self.direction = -self.direction
 
         def ai_shoot(self):
             if self.alive and player.alive:
@@ -396,6 +397,7 @@ def song1_game():
                     self.shoot()
                 else:
                     if self.idling == False:
+                        self.enemySeesAdyss()
                         if self.direction == 1:
                             ai_shoot_moving_right = True
                         else:
@@ -440,6 +442,7 @@ def song1_game():
                     self.idling_counter1 = 50
                 # находиться ли ИИ рядом с игроком
                 if self.vision1.colliderect(player.rect):
+                    self.speed = self.speed + 0.5
                     # персонаж начинает бежать
                     self.update_action(1)  # 1:Run
                     # бежит
@@ -452,6 +455,7 @@ def song1_game():
 
                 else:
                     if self.idling1 == False:
+                        self.enemySeesAdyss()
                         if self.direction == 1:
                             ai_boom_moving_right = True
                         else:
@@ -498,14 +502,15 @@ def song1_game():
                 if self.vision_1.colliderect(player.rect):
                     hit_fx.play()
                     if self.direction == -1:
-                        hit = SwordStrike(self.rect.x - 40, self.rect.y, 3)  # поаернуть его
+                        hit = SwordStrike(self.rect.x - 40, self.rect.y + 50, 1)  # поаернуть его
                         hit_group.add(hit)
                     if self.direction == 1:
-                        hit = SwordStrike(self.rect.x + 120, self.rect.y, 3)
+                        hit = SwordStrike(self.rect.x + 150, self.rect.y + 50, 3)
                         hit_group.add(hit)
 
                 else:
                     if self.idling1 == False:
+                        self.enemySeesAdyss()
                         if self.direction == 1:
                             ai_boom_moving_right = True
                         else:
@@ -572,7 +577,7 @@ def song1_game():
                         dx = 0
                 # подлитеть к линии
                 if not self.up_line.colliderect(self.vision_Boss0):
-                    self.vel_y -= 0.05
+                    self.vel_y -= 0.1
 
                 if self.up_line.colliderect(self.vision_Boss0):
                     self.vel_y = 0
@@ -661,6 +666,13 @@ def song1_game():
                     self.rect.x -= dx
                 self.rect.y += dy
 
+            def ram(operation):
+                dx = 0
+                self.direction = operation
+                self.speed += 0.5 
+                dx = self.speed
+                self.rect.x += dx * self.direction
+
             def shoot_boss(number):
                 self.direction = number
                 if self.vision_Boss0.colliderect(player.rect):
@@ -676,10 +688,10 @@ def song1_game():
                         self.timer -= 0.5
                     # сами линия
                     self.up_line.center = (2000, 250)
-                    pygame.draw.rect(screen, (255, 0, 255), self.up_line)
+                    # pygame.draw.rect(screen, (255, 0, 255), self.up_line)
                     if economy.rect.colliderect(player.rect):
                         player.health -= 1000000
-                    pygame.draw.rect(screen, (255, 0, 255), economy)
+                    # pygame.draw.rect(screen, (255, 0, 255), economy)
                     eyes()
 
                     if self.timer > 900:
@@ -694,19 +706,26 @@ def song1_game():
                     if self.timer > 600 and self.timer < 800:
                         shoot_boss(1)
 
-                    if self.timer > 350 and self.timer < 600:
+                    if self.timer > 550 and self.timer < 600:
+                        self.direction = -1
+                        ram(1)
+
+                    if self.timer > 450 and self.timer < 550:
                         self.direction = -1
                         up()
                         hunter()
 
-                    if self.timer > 250 and self.timer < 350:
+                    if self.timer > 350 and self.timer < 450:
                         self.see = False
                         fell('минус')
 
-                    if self.timer > 5 and self.timer < 250:
+                    if self.timer > 150 and self.timer < 350:
                         shoot_boss(-1)
 
-                    if self.timer > 0 and self.timer < 5:
+                    if self.timer > 50 and self.timer < 150:
+                        ram(-1)
+
+                    if self.timer > 0 and self.timer < 50:
                         self.direction = -1
                         self.timer = 1050
 
@@ -785,7 +804,7 @@ def song1_game():
                             decoration = Decoration(img, x * TILE_SIZE, y * TILE_SIZE)
                             decoration_group.add(decoration)
                         elif tile == 15:  # создать игрока                                    5
-                            player = Peoples('Peoples/Dante', x * TILE_SIZE, y * TILE_SIZE, 3, 10, 20, 100, 5)
+                            player = Peoples('Peoples/Dante', x * TILE_SIZE, y * TILE_SIZE, 3,5, 20, 100, 5)
                             health_bar = HealthBar(10, 10, player.health, player.health, 254, 24)
                         elif tile == 16:  # создать врага
                             shooter = Peoples('Peoples/Demon shooter', x * TILE_SIZE, y * TILE_SIZE, 2.5, 3, 20, 50, 0)
@@ -806,7 +825,7 @@ def song1_game():
                             bombardier = Peoples('Peoples/Demon boom', x * TILE_SIZE, y * TILE_SIZE, 3, 4, 20, 25, 0)
                             enemy_group.add(bombardier)
                         elif tile == 22:  # животное моб
-                            bear = Peoples('Peoples/Demon animal', x * TILE_SIZE, y * TILE_SIZE, 3.1, 2, 20, 80, 0)
+                            bear = Peoples('Peoples/Demon animal', x * TILE_SIZE, y * TILE_SIZE, 3.1, 2, 20, 115, 0)
                             enemy_group.add(bear)
                         elif tile == 23:  # босс
                             economy = Peoples('Peoples/Economy', x * TILE_SIZE, y * TILE_SIZE + 19, 3, 1, 100000,
@@ -907,14 +926,13 @@ def song1_game():
             self.frame_index = 0
             self.image = self.images[self.frame_index]
             self.rect = self.image.get_rect()
-            self.rect.center = (x, y + 60)
+            self.rect.center = (x, y)
             self.counter = 0
 
         def update(self):
             # прокрутка
             self.rect.x += screen_scroll
             EXPLOSION_SPEED = 4
-            # нужно обновить анимацию взрыва
             self.counter += 1
 
             if self.counter >= EXPLOSION_SPEED:
@@ -927,7 +945,7 @@ def song1_game():
                     self.image = self.images[self.frame_index]
 
             # проверить столкновение с персонажеми
-            damageToEnemies(self, 1, 100, hit_group)
+            damageToEnemies(self, 1000, 1, hit_group)
 
     class Bullet(pygame.sprite.Sprite):
         def __init__(self, x, y, direction, boss='noboss'):
@@ -1105,8 +1123,8 @@ def song1_game():
     death_fade = ScreenFade(2, (235, 65, 54), 6)
 
     # создание кнопок
-    start5_button = button1.Button(WIDTH // 2 - 130, HEIGHT // 2 - 150, play1_img, 2)
-    exit5_button = button1.Button(WIDTH // 2 - 110, HEIGHT // 2 + 50, exit1_img, 2)
+    start5_button = button1.Button(WIDTH // 2 - 180, HEIGHT // 2 - 150, play1_img, 2)
+    exit5_button = button1.Button(WIDTH // 2 + 50, HEIGHT // 2 - 150, exit1_img, 2)
     restart_button = button1.Button(WIDTH // 2 - 100, HEIGHT // 2 - 50, restart_img, 3)
 
     # раздел для создания групп спрайтов
@@ -1465,17 +1483,7 @@ def song2_game():
             if keys[pygame.K_DOWN]:
                 for sprite in self.game.all_sprites:
                     sprite.rect.y -= PLAYER_SPEED
-            
-        
-        #def collide_NPS(self):
-           # meeting = pygame.sprite.spritecollide(self, self.game.nps, False)
-            #if meeting:
-                #Talk(self, 0, 0)
-                #for sprite in self.game.all_sprites:
-                    #sprite.rect.y += 350
-                
-                
-        
+       
         def collide_blocks(self, direction):
             if direction == 'x':
                 hits = pygame.sprite.spritecollide(self, self.game.blocks, False)
@@ -2040,8 +2048,6 @@ def song2_game():
             
         def camera(self):
             pass
-            
-        
 
             
         def intro_screen(self):
@@ -2056,8 +2062,6 @@ def song2_game():
             
     pygame.quit()
     sys.exit()
-
-
 
 def fade():
     running = True
